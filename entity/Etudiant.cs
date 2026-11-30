@@ -1,5 +1,6 @@
-namespace GestionNotes.Models
-{
+namespace Projet1.entity;
+using System.Collections.Generic;
+
     public class Etudiant
     {
         public string matricule { get; set; }
@@ -7,7 +8,7 @@ namespace GestionNotes.Models
         public string prenom { get; set; }
         public List<double> notes { get; set; }
 
-        public Etudiant(string m, string n, string p)
+        public Etudiant(string? m, string? n, string? p)
         {
             matricule = m;
             nom = n;
@@ -15,4 +16,4 @@ namespace GestionNotes.Models
             notes = new List<double>();
         }
     }
-}
+    
