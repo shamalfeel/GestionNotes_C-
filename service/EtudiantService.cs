@@ -1,45 +1,62 @@
-using GestionNotes.Models;
-using GestionNotes.Interfaces;
+namespace Projet1.service;
 
-namespace GestionNotes.Services
+using Projet1.repository;
+using Projet1.entity;
+using Projet1.dto;
+using System.Collections.Generic;
+
+class EtudiantService
 {
-    public class EtudiantService : IEtudiantService
+    private EtudiantRepository erp;
+
+    private static EtudiantService instance = null;
+
+    private EtudiantService(EtudiantRepository erp)
     {
-        private List<Etudiant> etudiants = new List<Etudiant>();
+        this.erp = erp;
+    }
 
-        private int compteur = 1;
-
-        public string GenererMatricule()
+    public static EtudiantService GetInstance(EtudiantRepository erp)
+    {
+        if (instance == null)
         {
-            string matricule = $"ISM{compteur}";
-            compteur++;
-
-            return matricule;
+            instance = new EtudiantService(erp);
         }
 
-        public void AjouterEtudiant(Etudiant etudiant)
+        return instance;
+    }
+
+    // Ajouter un étudiant
+    public void AjouterEtudiant(EtudiantDto dto)
+    {
+        // Transformation DTO vers Entity
+        Etudiant etudiant = new Etudiant(
+            dto.Matricule,
+            dto.Nom,
+            dto.Prenom
+        );
+
+        erp.Ajouter(etudiant);
+    }
+
+   
+    public List<EtudiantDto> AfficherEtudiant()
+    {
+        List<Etudiant> etudiants = erp.Afficher();
+
+        List<EtudiantDto> resultats = new List<EtudiantDto>();
+
+        foreach (Etudiant e in etudiants)
         {
-            etudiants.Add(etudiant);
+            EtudiantDto dto = new EtudiantDto(
+                e.matricule,
+                e.nom,
+                e.prenom
+            );
+
+            resultats.Add(dto);
         }
 
-        public void AjouterNote(string matricule, double note)
-        {
-            Etudiant? etudiant = RechercherEtudiant(matricule);
-
-            if (etudiant != null)
-            {
-                etudiant.notes.Add(note);
-            }
-        }
-
-        public Etudiant? RechercherEtudiant(string matricule)
-        {
-            return etudiants.Find(e => e.matricule == matricule);
-        }
-
-        public List<Etudiant> ListerEtudiants()
-        {
-            return etudiants;
-        }
+        return resultats;
     }
 }
