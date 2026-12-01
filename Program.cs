@@ -1,138 +1,104 @@
-﻿using System;
-using System.Collections.Generic;
+﻿namespace Projet1;
 
-namespace GestionNotes
+using Projet1.service;
+using Projet1.factory;
+using Projet1.view;
+using Projet1.dto;
+
+internal class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main(string[] args)
+        // Création des services à travers les Factory
+        EtudiantService etudiantService =
+            ServiceFactory.CreateEtudiantService();
+
+        NoteService noteService =
+            ServiceFactory.CreateNoteService();
+
+        int choix;
+
+        do
         {
-             Program p = new Program();
-           
-            List<(string Matricule, string Nom, string Prenom, List<double> Notes)> etudiants= new List<(string Matricule, string Nom, string Prenom, List<double> Notes)>();
+            Console.WriteLine("\n===== GESTION DES NOTES =====");
+            Console.WriteLine("1. Ajouter un étudiant");
+            Console.WriteLine("2. Afficher les étudiants");
+            Console.WriteLine("3. Ajouter une note");
+            Console.WriteLine("4. Afficher les notes");
+            Console.WriteLine("0. Quitter");
 
-            int choix;
+            Console.Write("Votre choix : ");
 
-            do
+            if (!int.TryParse(Console.ReadLine(), out choix))
             {
-                Console.WriteLine("\n===== GESTION DES NOTES =====");
-                Console.WriteLine("1. Ajouter un étudiant");
-                Console.WriteLine("2. Afficher la liste des étudiants");
-                Console.WriteLine("3. Ajouter une note à un étudiant");
-                Console.WriteLine("4. Lister les notes d'un étudiant");
-                Console.WriteLine("0. Quitter");
-
-                Console.Write("Votre choix : ");
-
-                if (!int.TryParse(Console.ReadLine(), out choix)) 
-                {
-                    choix = -1;
-                }
-
-                switch (choix)
-                {
-                    case 1:
-                        Console.WriteLine("Ajouter un étudiant");
-                        p.AjouterEtudiant(etudiants);
-                        break;
-
-                    case 2:
-                        Console.WriteLine("Afficher la liste des étudiants");
-                        p.AfficherEtudiants(etudiants);
-                        break;
-
-                    case 3:
-                        Console.WriteLine("Ajouter une note");
-                        p.AjouterNote(etudiants);
-                        break;
-
-                    case 4:
-                        Console.WriteLine("Lister les notes");
-                        p.AfficherNote(etudiants);
-                        break;
-
-                    case 0:
-                        Console.WriteLine("Au revoir !");
-                        break;
-
-                    default:
-                        Console.WriteLine("Choix invalide !"); 
-                        break;
-                }
-
-            } while (choix != 0);
-            
-
-           
-        }
-
-        public void AjouterEtudiant(List<(string Matricule, string Nom, string Prenom, List<double> Notes)> etudiants)
-            {   string? matricule = null;
-                string? nom = null; 
-                string? prenom = null;
-                try
-                    {
-                    Console.Write("Matricule : ");
-                     matricule = Console.ReadLine();
-
-                    Console.Write("Nom : ");
-                     nom = Console.ReadLine();
-
-                    Console.Write("Prénom : ");
-                     prenom = Console.ReadLine();
-                        
-                    }catch(Exception){Console.WriteLine("Erreur lors de la saisie des informations de l'étudiant.");}
-                etudiants.Add((matricule, nom, prenom, new List<double>()));
-                Console.WriteLine("Étudiant ajouté avec succès !");
-
+                choix = -1;
             }
 
-        public void AfficherEtudiants(List<(string Matricule, string Nom, string Prenom, List<double> Notes)> etudiants)
-        {
-            etudiants.ForEach(etudiant => Console.WriteLine($"{etudiant.Matricule} - {etudiant.Nom} {etudiant.Prenom} "));
-        
-        }
-         public void AjouterNote(List<(string Matricule, string Nom, string Prenom, List<double> Notes)> etudiants)
-        {
-                try
+            switch (choix)
+            {
+                case 1:
                 {
-                    Console.Write("Matricule de l'étudiant : ");
-                    string? matricule = Console.ReadLine();
+                    // View : saisir les informations
+                    EtudiantDto dto = EtudiantView.SaisirEtudiant();
 
-                    var etudiant = etudiants.Find(e => e.Matricule == matricule);
+                    // Service : traiter les informations
+                    etudiantService.AjouterEtudiant(dto);
 
-                    if (etudiants.Exists(e => e.Matricule == matricule))
+                    Console.WriteLine("Etudiant ajouté avec succès !");
+                    break;
+                }
+
+                case 2:
+                {
+                    // Service : récupérer les DTO
+                    var etudiants = etudiantService.AfficherEtudiant();
+
+                    // View : afficher les DTO
+                    EtudiantView.AfficherEtudiants(etudiants);
+
+                    break;
+                }
+
+                case 3:
+                {
+                    // View : saisir la note
+                    NoteDto dto = NoteView.SaisirNote();
+
+                    // Service : traiter l'ajout
+                    bool resultat = noteService.AjouterNote(dto);
+
+                    if (resultat)
                     {
-                        Console.Write("Saisir la note : ");
-
-                        if (double.TryParse(Console.ReadLine(), out double note))
-                        {
-                            etudiant.Notes.Add(note);
-                            Console.WriteLine("Note ajoutée avec succès !");
-                        }
-                        else
-                        {
-                            Console.WriteLine("Note invalide !");
-                        }
+                        Console.WriteLine("Note ajoutée avec succès !");
                     }
                     else
                     {
-                        Console.WriteLine("Étudiant introuvable !");
+                        Console.WriteLine("Etudiant introuvable !");
                     }
+
+                    break;
                 }
-                catch (Exception e)
+
+                case 4:
                 {
-                    Console.WriteLine($"Une erreur est survenue : {e.Message}");
+                    // Service : récupérer les notes
+                    var notes = noteService.AfficherNotes();
+
+                    // View : afficher les notes
+                    NoteView.AfficherNotes(notes);
+
+                    break;
                 }
-                
-        }
 
-        public void AfficherNote(List<(string Matricule, string Nom, string Prenom, List<double> Notes)> etudiants)
-        {
-            etudiants.ForEach(etudiant =>Console.WriteLine($"{etudiant.Matricule}  : {string.Join(", ", etudiant.Notes)}"));
-        }
+                case 0:
+                    Console.WriteLine("Au revoir !");
+                    break;
 
+                default:
+                    Console.WriteLine("Choix invalide !");
+                    break;
+            }
 
+        } while (choix != 0);
+    }
 }
-}
-
